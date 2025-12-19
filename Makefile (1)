@@ -1,0 +1,43 @@
+CC      = clang
+CFLAGS  = -std=c99 -Wall -pedantic -fPIC -I./src
+LDFLAGS = -shared -fPIC
+
+SRCDIR  = src
+OBJDIR  = obj
+LIBDIR  = lib
+BINDIR  = bin
+
+.PHONY: all clean cleaner dirs
+
+all: dirs $(OBJDIR)/mem.o $(OBJDIR)/array.o $(OBJDIR)/list.o \
+     $(LIBDIR)/libmem.so $(LIBDIR)/libarray.so $(LIBDIR)/liblist.so
+	@echo "Build complete."
+
+dirs:
+	mkdir -p $(OBJDIR) $(LIBDIR) $(BINDIR)
+
+$(OBJDIR)/mem.o: $(SRCDIR)/mem.c $(SRCDIR)/mem.h
+	$(CC) $(CFLAGS) -c $(SRCDIR)/mem.c -o $(OBJDIR)/mem.o
+
+$(OBJDIR)/array.o: $(SRCDIR)/array.c $(SRCDIR)/array.h $(SRCDIR)/mem.h
+	$(CC) $(CFLAGS) -c $(SRCDIR)/array.c -o $(OBJDIR)/array.o
+
+$(OBJDIR)/list.o: $(SRCDIR)/list.c $(SRCDIR)/list.h $(SRCDIR)/mem.h
+	$(CC) $(CFLAGS) -c $(SRCDIR)/list.c -o $(OBJDIR)/list.o
+
+$(LIBDIR)/libmem.so: $(OBJDIR)/mem.o
+	$(CC) $(LDFLAGS) -o $(LIBDIR)/libmem.so $(OBJDIR)/mem.o
+
+$(LIBDIR)/libarray.so: $(OBJDIR)/array.o
+	$(CC) $(LDFLAGS) -o $(LIBDIR)/libarray.so $(OBJDIR)/array.o
+
+$(LIBDIR)/liblist.so: $(OBJDIR)/list.o
+	$(CC) $(LDFLAGS) -o $(LIBDIR)/liblist.so $(OBJDIR)/list.o
+
+clean:
+	- rm -f $(OBJDIR)/*.o
+
+cleaner: clean
+	- rm -f $(LIBDIR)/*.so
+	- rm -f $(BINDIR)/*
+
